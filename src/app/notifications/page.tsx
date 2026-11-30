@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Bell, X, CheckCheck, Filter, Search, Trash2 } from 'lucide-react';
 import Link from 'next/link';
@@ -8,6 +8,14 @@ import { createClient } from '@/lib/supabase/client';
 import { NOTIFICATION_CONFIG, type Notification, type NotificationType } from '@/lib/notifications';
 
 export default function NotificationsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading notifications...</div>}>
+      <NotificationsPageContent />
+    </Suspense>
+  );
+}
+
+function NotificationsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [notifications, setNotifications] = useState<Notification[]>([]);

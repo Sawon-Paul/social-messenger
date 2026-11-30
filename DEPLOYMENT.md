@@ -155,7 +155,6 @@ In Supabase Dashboard → Storage:
 1. Create bucket: `avatars` (public)
 2. Create bucket: `posts` (public)
 3. Create bucket: `stories` (public)
-4. Create bucket: `communities` (public)
 
 ### Bucket Policies
 ```sql

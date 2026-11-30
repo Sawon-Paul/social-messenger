@@ -26,6 +26,7 @@ export default function ProfilePage() {
     email: '',
   })
   const [editing, setEditing] = useState(false)
+  const [activeTab, setActiveTab] = useState('Posts')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -195,7 +196,11 @@ export default function ProfilePage() {
         <div className="mt-6 bg-white dark:bg-gray-900 rounded-lg shadow-lg overflow-hidden">
           <div className="flex border-b border-gray-200 dark:border-gray-700">
             {['Posts', 'Friends', 'Photos', 'Videos'].map((tab) => (
-              <button key={tab} className={`flex-1 py-3 text-sm font-medium transition-colors ${tab === 'Posts' ? 'text-[#1877f2] border-b-2 border-[#1877f2]' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}>
+              <button 
+                key={tab} 
+                onClick={() => setActiveTab(tab)}
+                className={`flex-1 py-3 text-sm font-medium transition-colors ${tab === activeTab ? 'text-[#1877f2] border-b-2 border-[#1877f2]' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
+              >
                 {tab}
               </button>
             ))}

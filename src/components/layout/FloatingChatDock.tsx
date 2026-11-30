@@ -2,14 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, Minimize, Maximize, Send, Paperclip, Mic, Smile } from 'lucide-react';
-
-interface MiniChat {
-  id: string;
-  contactName: string;
-  contactAvatar: string;
-  lastMessage: string;
-  unreadCount: number;
-}
+import { MiniChat } from '@/store/useAppStore';
 
 interface FloatingChatDockProps {
   chats: MiniChat[];
@@ -37,23 +30,23 @@ export default function FloatingChatDock({
           <div className="flex items-center justify-between px-4 py-3 bg-[#1877f2] text-white">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-sm font-medium">
-                {activeChatData.contactAvatar || activeChatData.contactName.charAt(0)}
+                {activeChatData.contactAvatar || (activeChatData.contactName || activeChatData.participantName).charAt(0)}
               </div>
               <div>
-                <p className="text-sm font-semibold">{activeChatData.contactName}</p>
+                <p className="text-sm font-semibold">{activeChatData.contactName || activeChatData.participantName}</p>
                 <p className="text-xs text-white/80">Online</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
               <button
-                onClick={() => onMinimize(activeChat)}
+                onClick={() => activeChat && onMinimize(activeChat)}
                 className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
                 aria-label="Minimize chat"
               >
                 <Minimize className="w-4 h-4" />
               </button>
               <button
-                onClick={() => onClose(activeChat)}
+                onClick={() => activeChat && onClose(activeChat)}
                 className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
                 aria-label="Close chat"
               >
@@ -115,24 +108,24 @@ export default function FloatingChatDock({
             key={chat.id}
             onClick={() => setActiveChat(chat.id === activeChat ? null : chat.id)}
             className="relative group"
-            aria-label={`Open chat with ${chat.contactName}`}
+            aria-label={`Open chat with ${chat.contactName || chat.participantName}`}
           >
             {/* Tooltip */}
             <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-gray-900 dark:bg-gray-700 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-              {chat.contactName}
-              {chat.unreadCount > 0 && (
+              {chat.contactName || chat.participantName}
+              {(chat.unreadCount || 0) > 0 && (
                 <span className="ml-2 bg-[#1877f2] px-1.5 py-0.5 rounded-full text-xs">
-                  {chat.unreadCount}
+                  {chat.unreadCount || 0}
                 </span>
               )}
             </div>
 
             {/* Avatar */}
             <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#1877f2] to-[#42b72a] flex items-center justify-center text-white font-medium shadow-lg border-2 border-white dark:border-gray-900">
-              {chat.contactAvatar || chat.contactName.charAt(0)}
-              {chat.unreadCount > 0 && (
+              {chat.contactAvatar || (chat.contactName || chat.participantName).charAt(0)}
+              {(chat.unreadCount || 0) > 0 && (
                 <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-[10px] font-bold border-2 border-white dark:border-gray-900">
-                  {chat.unreadCount}
+                  {chat.unreadCount || 0}
                 </span>
               )}
             </div>

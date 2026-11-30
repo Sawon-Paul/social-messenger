@@ -9,6 +9,13 @@ import { UserPlus, X, Check, Search, Users, UserCheck, UserMinus } from 'lucide-
 interface FriendRequest {
   id: string
   from_user: {
+    id: string
+    full_name: string
+    username: string
+    avatar_url: string
+  }
+  to_user?: {
+    id: string
     full_name: string
     username: string
     avatar_url: string
@@ -59,7 +66,10 @@ export default function FriendsPage() {
         .eq('to_user', user.id)
         .eq('status', 'pending')
 
-      setPendingRequests(received || [])
+      setPendingRequests((received || []).map((request: any) => ({
+        ...request,
+        from_user: Array.isArray(request.from_user) ? request.from_user[0] : request.from_user,
+      })))
 
       // Load sent friend requests
       const { data: sent } = await supabase
@@ -71,7 +81,10 @@ export default function FriendsPage() {
         .eq('from_user', user.id)
         .eq('status', 'pending')
 
-      setSentRequests(sent || [])
+      setSentRequests((sent || []).map((request: any) => ({
+        ...request,
+        from_user: Array.isArray(request.to_user) ? request.to_user[0] : request.to_user,
+      })))
 
       // Load friends
       const { data: friendList } = await supabase
@@ -82,7 +95,10 @@ export default function FriendsPage() {
         `)
         .or(`user1.eq.${user.id},user2.eq.${user.id}`)
 
-      setFriends(friendList || [])
+      setFriends((friendList || []).map((row: any) => ({
+        id: row.id,
+        friend: Array.isArray(row.friend) ? row.friend[0] : row.friend,
+      })))
     } catch (err) {
       console.error('Error loading friends:', err)
     } finally {
@@ -180,11 +196,14 @@ export default function FriendsPage() {
       await supabase
         .from('friends')
         .delete()
-        .or(`user1.eq.${user.id},user2.eq.${friend.friend.user1 || friend.friend.id}`)
+        .or(`user1.eq.${user.id},user2.eq.${user.id}`)
+        .eq('id', friendId)
 
       loadData()
     } catch (err: any) {
       alert(err.message)
+    } finally {
+      setActionLoading(null)
     }
   }
 

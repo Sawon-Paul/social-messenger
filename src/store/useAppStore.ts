@@ -6,6 +6,9 @@ export interface MiniChat {
   participantId: string
   participantName: string
   participantAvatar?: string
+  contactName?: string
+  contactAvatar?: string
+  unreadCount?: number
   lastMessage?: string
   lastMessageTime?: string
 }
@@ -32,6 +35,8 @@ interface AppState {
   activeMiniChatId: string | null
   addMiniChat: (chat: MiniChat) => void
   removeMiniChat: (id: string) => void
+  minimizeChat: (id: string) => void
+  closeChat: (id: string) => void
   setActiveMiniChat: (id: string | null) => void
 
   // Online users
@@ -63,6 +68,15 @@ export const useAppStore = create<AppState>((set) => ({
       return { miniChats: [...state.miniChats, chat] }
     }),
   removeMiniChat: (id) =>
+    set((state) => ({
+      miniChats: state.miniChats.filter((c) => c.id !== id),
+      activeMiniChatId: state.activeMiniChatId === id ? null : state.activeMiniChatId,
+    })),
+  minimizeChat: (id) =>
+    set((state) => ({
+      activeMiniChatId: state.activeMiniChatId === id ? null : state.activeMiniChatId,
+    })),
+  closeChat: (id) =>
     set((state) => ({
       miniChats: state.miniChats.filter((c) => c.id !== id),
       activeMiniChatId: state.activeMiniChatId === id ? null : state.activeMiniChatId,

@@ -50,13 +50,6 @@ A fully responsive Facebook + Messenger-style web application built with Next.js
 - Search & filter (All/Unread)
 - Auto-create on: friend requests, likes, comments
 
-### 🏘️ Communities/Groups
-- Browse & search communities
-- Join/leave communities
-- Community posts
-- Member management
-- Public/Private privacy settings
-
 ### 📱 Responsive Design
 - **Mobile**: Bottom tab navigation
 - **Tablet**: Collapsible sidebar
@@ -122,7 +115,6 @@ In Supabase Dashboard → Storage:
 - `avatars` (public)
 - `posts` (public)
 - `stories` (public)
-- `communities` (public)
 
 ### 6. Configure OAuth (Optional)
 1. Supabase Dashboard → Authentication → Providers
@@ -186,7 +178,6 @@ socialhub
 │   │   │   ├── profile/        # User profile
 │   │   │   ├── friends/        # Friends management
 │   │   │   ├── messages/       # Messenger
-│   │   │   └── communities/    # Communities/Groups
 │   │   ├── login/              # Login page
 │   │   ├── register/           # Registration page
 │   │   ├── forgot-password/    # Password reset
@@ -194,7 +185,6 @@ socialhub
 │   │   └── globals.css         # Global styles
 │   ├── components/             # React components
 │   │   ├── calling/            # WebRTC call components
-│   │   ├── communities/        # Community components
 │   │   ├── layout/             # Navbar, Sidebars, etc.
 │   │   ├── messenger/          # Chat components
 │   │   ├── notifications/      # Notification bell

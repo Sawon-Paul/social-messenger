@@ -78,7 +78,10 @@ export default function PostCard({ post, userId, onDelete }: PostCardProps) {
         `)
         .eq('post_id', post.id)
         .order('created_at', { ascending: true });
-      if (data) setComments(data);
+      if (data) setComments((data as any[]).map((comment) => ({
+        ...comment,
+        profiles: Array.isArray(comment.profiles) ? comment.profiles[0] : comment.profiles,
+      })));
     };
     loadComments();
   }, [showComments, post.id]);
@@ -121,7 +124,10 @@ export default function PostCard({ post, userId, onDelete }: PostCardProps) {
         `)
         .eq('post_id', post.id)
         .order('created_at', { ascending: true });
-      if (data) setComments(data);
+      if (data) setComments((data as any[]).map((comment) => ({
+        ...comment,
+        profiles: Array.isArray(comment.profiles) ? comment.profiles[0] : comment.profiles,
+      })));
     } catch (error) {
       console.error('Error adding comment:', error);
       alert('Failed to add comment. Please try again.');

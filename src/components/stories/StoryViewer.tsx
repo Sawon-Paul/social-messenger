@@ -27,6 +27,14 @@ export default function StoryViewer({ story, allStories, currentIndex, onClose }
   const storyDuration = 5000; // 5 seconds per story
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
+  const onAdvance = useCallback(() => {
+    if (currentIndex < allStories.length - 1) {
+      setProgress(0);
+    } else {
+      onClose();
+    }
+  }, [currentIndex, allStories.length, onClose]);
+
   // Progress bar animation
   useEffect(() => {
     if (isPaused) return;
@@ -50,14 +58,6 @@ export default function StoryViewer({ story, allStories, currentIndex, onClose }
       timerRef.current = null;
     };
   }, [currentIndex, isPaused, onAdvance]);
-
-  const onAdvance = useCallback(() => {
-    if (currentIndex < allStories.length - 1) {
-      setProgress(0);
-    } else {
-      onClose();
-    }
-  }, [currentIndex, allStories.length, onClose]);
 
   const goToNext = () => {
     if (currentIndex < allStories.length - 1) {

@@ -40,7 +40,10 @@ export default function StoriesContainer({ userId }: StoriesContainerProps) {
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        if (data) setStories(data);
+        if (data) setStories((data as any[]).map((story) => ({
+          ...story,
+          profiles: Array.isArray(story.profiles) ? story.profiles[0] : story.profiles,
+        })));
       } catch (error) {
         console.error('Error fetching stories:', error);
       } finally {

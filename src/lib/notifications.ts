@@ -6,7 +6,6 @@ export type NotificationType =
   | 'post_like'
   | 'comment'
   | 'story_view'
-  | 'community_join'
   | 'message';
 
 export interface Notification {
@@ -51,11 +50,6 @@ export const NOTIFICATION_CONFIG: Record<NotificationType, { icon: string; color
     icon: '👁️',
     color: 'text-orange-600',
     bgColor: 'bg-orange-50',
-  },
-  community_join: {
-    icon: '🏘️',
-    color: 'text-indigo-600',
-    bgColor: 'bg-indigo-50',
   },
   message: {
     icon: '✉️',

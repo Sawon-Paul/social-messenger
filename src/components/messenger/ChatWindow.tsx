@@ -56,8 +56,8 @@ export default function ChatWindow({ userId, chatUserId, chatUserName, chatUserA
     peerRef.current.on('call', (call) => {
       // Get caller info
       const callerId = call.peer;
-      const callTypeVal = call.metadata?.type || 'audio';
-      startOutgoingCall(callerId, callerId, callTypeVal as 'audio' | 'video');
+      const callTypeVal = (call.metadata?.type === 'video' ? 'video' : 'audio') as 'audio' | 'video';
+      startOutgoingCall(callTypeVal, callerId, callerId);
       // We'll handle the incoming modal in the parent or here
     });
 
@@ -196,7 +196,7 @@ export default function ChatWindow({ userId, chatUserId, chatUserName, chatUserA
         {/* Call buttons */}
         <button
           onClick={() => {
-            startOutgoingCall(chatUserId, chatUserName, 'audio');
+            startOutgoingCall('audio', chatUserId, chatUserName);
             setShowCallControls(true);
           }}
           className="text-blue-600 hover:text-blue-700 p-2 transition-colors"
@@ -206,7 +206,7 @@ export default function ChatWindow({ userId, chatUserId, chatUserName, chatUserA
         </button>
         <button
           onClick={() => {
-            startOutgoingCall(chatUserId, chatUserName, 'video');
+            startOutgoingCall('video', chatUserId, chatUserName);
             setShowCallControls(true);
           }}
           className="text-blue-600 hover:text-blue-700 p-2 transition-colors"

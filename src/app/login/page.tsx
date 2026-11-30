@@ -2,6 +2,7 @@
 'use client'
 
 import { useState, FormEvent } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
@@ -49,7 +50,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-chat-bg px-4">
       <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary">Social Messenger</h1>
+          <h1 className="text-3xl font-bold text-primary">ConnectHub</h1>
           <p className="text-gray-500 mt-2">Sign in to continue</p>
         </div>
 

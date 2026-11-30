@@ -84,27 +84,28 @@ create table stories (
   expires_at timestamp with time zone not null
 );
 
--- Communities/Groups table
-create table communities (
-  id uuid default uuid_generate_v4() primary key,
-  name text not null,
-  description text,
-  avatar_url text,
-  creator_id uuid references profiles(id) on delete cascade not null,
-  privacy text check (privacy in ('public', 'private')) default 'public',
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
+-- DEPRECATED: Communities/Groups (removed from app — kept for reference only)
+-- DO NOT RUN these tables in production
+-- create table communities (
+--   id uuid default uuid_generate_v4() primary key,
+--   name text not null,
+--   description text,
+--   avatar_url text,
+--   creator_id uuid references profiles(id) on delete cascade not null,
+--   privacy text check (privacy in ('public', 'private')) default 'public',
+--   created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+--   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+-- );
 
--- Community members table
-create table community_members (
-  id uuid default uuid_generate_v4() primary key,
-  community_id uuid references communities(id) on delete cascade not null,
-  user_id uuid references profiles(id) on delete cascade not null,
-  role text check (role in ('admin', 'member')) default 'member',
-  joined_at timestamp with time zone default timezone('utc'::text, now()) not null,
-  unique(community_id, user_id)
-);
+-- DEPRECATED: Community members table (removed from app)
+-- create table community_members (
+--   id uuid default uuid_generate_v4() primary key,
+--   community_id uuid references communities(id) on delete cascade not null,
+--   user_id uuid references profiles(id) on delete cascade not null,
+--   role text check (role in ('admin', 'member')) default 'member',
+--   joined_at timestamp with time zone default timezone('utc'::text, now()) not null,
+--   unique(community_id, user_id)
+-- );
 
 -- Real-time presence (online status)
 create table online_status (
@@ -126,8 +127,9 @@ alter table post_likes enable row level security;
 alter table post_comments enable row level security;
 alter table messages enable row level security;
 alter table stories enable row level security;
-alter table communities enable row level security;
-alter table community_members enable row level security;
+-- DEPRECATED: Communities RLS (removed from app)
+-- alter table communities enable row level security;
+-- alter table community_members enable row level security;
 alter table online_status enable row level security;
 
 -- Profiles: users can read all profiles, update their own
@@ -169,16 +171,16 @@ create policy "Stories are viewable by everyone" on stories for select using (tr
 create policy "Users can create their own stories" on stories for insert with check (auth.uid() = user_id);
 create policy "Users can delete their own stories" on stories for delete using (auth.uid() = user_id);
 
--- Communities: everyone can read public ones, members can read private
-create policy "Public communities are viewable by everyone" on communities for select using (privacy = 'public');
-create policy "Members can view private communities" on communities for select using (exists (select 1 from community_members where community_members.community_id = communities.id and community_members.user_id = auth.uid()));
-create policy "Authenticated users can create communities" on communities for insert with check (auth.uid() = creator_id);
-create policy "Creators can update their communities" on communities for update using (auth.uid() = creator_id);
+-- DEPRECATED: Communities RLS policies (removed from app)
+-- create policy "Public communities are viewable by everyone" on communities for select using (privacy = 'public');
+-- create policy "Members can view private communities" on communities for select using (exists (select 1 from community_members where community_members.community_id = communities.id and community_members.user_id = auth.uid()));
+-- create policy "Authenticated users can create communities" on communities for insert with check (auth.uid() = creator_id);
+-- create policy "Creators can update their communities" on communities for update using (auth.uid() = creator_id);
 
--- Community members: admins can manage, members can view
-create policy "Members can view community members" on community_members for select using (exists (select 1 from community_members cm where cm.community_id = community_members.community_id and cm.user_id = auth.uid()));
-create policy "Admins can add members" on community_members for insert with check (exists (select 1 from community_members cm where cm.community_id = community_members.community_id and cm.user_id = auth.uid() and cm.role = 'admin'));
-create policy "Admins can remove members" on community_members for delete using (exists (select 1 from community_members cm where cm.community_id = community_members.community_id and cm.user_id = auth.uid() and cm.role = 'admin'));
+-- DEPRECATED: Community members RLS policies (removed from app)
+-- create policy "Members can view community members" on community_members for select using (exists (select 1 from community_members cm where cm.community_id = community_members.community_id and cm.user_id = auth.uid()));
+-- create policy "Admins can add members" on community_members for insert with check (exists (select 1 from community_members cm where cm.community_id = community_members.community_id and cm.user_id = auth.uid() and cm.role = 'admin'));
+-- create policy "Admins can remove members" on community_members for delete using (exists (select 1 from community_members cm where cm.community_id = community_members.community_id and cm.user_id = auth.uid() and cm.role = 'admin'));
 
 -- Online status: users can manage their own
 create policy "Users can update their online status" on online_status for all using (auth.uid() = user_id);
@@ -192,7 +194,7 @@ create table notifications (
   id uuid default uuid_generate_v4() primary key,
   user_id uuid references profiles(id) on delete cascade not null,
   from_user_id uuid references profiles(id) on delete cascade not null,
-  type text check (type in ('friend_request', 'friend_accepted', 'post_like', 'comment', 'story_view', 'community_join', 'message')) not null,
+  type text check (type in ('friend_request', 'friend_accepted', 'post_like', 'comment', 'story_view', 'message')) not null,
   title text not null,
   message text not null,
   is_read boolean default false,
@@ -340,6 +342,7 @@ create trigger handle_friend_requests_updated_at
   before update on friend_requests
   for each row execute procedure public.handle_updated_at();
 
-create trigger handle_communities_updated_at
-  before update on communities
-  for each row execute procedure public.handle_updated_at();
+-- DEPRECATED: Communities trigger (removed from app)
+-- create trigger handle_communities_updated_at
+--   before update on communities
+--   for each row execute procedure public.handle_updated_at();

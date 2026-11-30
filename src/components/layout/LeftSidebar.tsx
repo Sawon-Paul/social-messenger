@@ -5,15 +5,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Home,
-  Users,
   MessageSquare,
   Video,
-  Store,
-  Calendar,
-  Bookmark,
   Heart,
   ChevronLeft,
-  Globe,
   Bell,
 } from 'lucide-react';
 
@@ -28,11 +23,6 @@ const navItems: NavItem[] = [
   { label: 'News Feed', href: '/', icon: Home },
   { label: 'Messenger', href: '/messages', icon: MessageSquare, badge: 3 },
   { label: 'Video Calls', href: '/calls', icon: Video },
-  { label: 'Marketsplace', href: '/marketplace', icon: Store },
-  { label: 'Groups', href: '/groups', icon: Users },
-  { label: 'Events', href: '/events', icon: Calendar },
-  { label: 'Watch', href: '/watch', icon: Bookmark },
-  { label: 'Communities', href: '/communities', icon: Globe },
   { label: 'Notifications', href: '/notifications', icon: Bell, badge: 5 },
 ];
 
@@ -123,7 +113,7 @@ export default function LeftSidebar({ isOpen, onClose }: LeftSidebarProps) {
           {/* Footer */}
           <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
             <p className="text-xs text-gray-400 dark:text-gray-500">
-              © 2026 Social Messenger
+              © 2026 ConnectHub
             </p>
           </div>
         </div>
