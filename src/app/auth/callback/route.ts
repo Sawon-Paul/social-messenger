@@ -1,20 +1,9 @@
-// src/app/auth/callback/route.ts — OAuth callback handler
+import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { NextRequest, NextResponse } from 'next/server'
 
+// Google sign-in and emailed links land here.
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
-  const code = searchParams.get('code')
-
-  if (code) {
-    const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-
-    if (!error) {
-      return NextResponse.redirect(`${request.nextUrl.origin}/`)
-    }
-  }
-
-  // Redirect to login if there's an error
-  return NextResponse.redirect(`${request.nextUrl.origin}/login?error=auth_failed`)
+  const code = request.nextUrl.searchParams.get('code'), next = request.nextUrl.searchParams.get('next')
+  const { error } = code ? await (await createClient()).auth.exchangeCodeForSession(code) : { error: true }
+  return NextResponse.redirect(new URL(error ? '/login?problem=link' : next === '/settings' ? next : '/', request.url))
 }
