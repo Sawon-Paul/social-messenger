@@ -31,7 +31,7 @@ Next.js, React, TypeScript, Tailwind CSS, Supabase (database, sign-in, storage a
 ## Run it with your own Supabase project
 
 1. Copy `.env.example` to `.env.local` and fill in the two Supabase values.
-2. In Supabase's SQL editor, run `supabase/schema.sql`, then `supabase/migrations/20261229_rules.sql`. If you already set up an older version, run only the second file. It also creates the storage buckets.
+2. In Supabase's SQL editor, run `supabase/schema.sql`, then `supabase/migrations/20261229_rules.sql`. If you already set up an older version, back up the database, put this version online, then run only the second file. It also creates the storage buckets.
 3. In the sign-in settings, add your site's address followed by `/auth/callback` to the allowed redirect addresses. Turn on Google there if you want it.
 4. Run `npm run dev`.
 

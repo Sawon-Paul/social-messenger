@@ -19,6 +19,8 @@ export default {
   defaults: { messages: { is_read: false }, friend_requests: { status: 'pending' }, posts: { image_url: null } },
   unique: { post_likes: [['post_id', 'user_id']], friend_requests: [['from_user', 'to_user']] },
   onSignup: (user, api) => api.insert('profiles', { id: user.id, email: user.email, full_name: user.user_metadata.full_name, username: user.user_metadata.username, avatar_url: null, bio: null }),
+  privateBuckets: ['stories'],
+  canRead: (name, user, db) => { const owner = name.split('/')[1]; return owner === user.id || db.stories.some((s) => s.user_id === owner && Date.parse(s.expires_at) > Date.now() && s.media_url.endsWith(`/${name}`) && friends(db, owner, user.id)) },
   // The same rules as supabase/migrations
   rls: (table, row, user, op, db) => {
     if (!user) return false

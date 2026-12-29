@@ -13,7 +13,8 @@ export function startServer(seed, port = 54399) {
   const users = clone(seed.users) // { id, email, password, user_metadata }
   const files = new Map(), codes = new Map(), otps = new Map(), refresh = new Map()
   const fks = seed.fks ?? {}
-  const sockets = new Set()
+  const sockets = new Set(), links = new Map() // links: temporary addresses of private files
+  for (const [name, text] of Object.entries(seed.files ?? {})) files.set(name, { body: Buffer.from(text), type: 'text/plain' })
 
   // ---------- sign-in ----------
   const publicUser = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: '2026-01-01T00:00:00Z', app_metadata: { provider: 'email' }, user_metadata: u.user_metadata ?? {}, identities: [{ id: u.id }], created_at: '2026-01-01T00:00:00Z' })
@@ -144,7 +145,9 @@ export function startServer(seed, port = 54399) {
       // ----- files -----
       if (path.startsWith('/storage/v1/object/')) {
         const p = decodeURIComponent(path.slice(19)), me = userFrom(req)
-        if (p.startsWith('public/')) { const f = files.get(p.slice(7)); return f ? send(200, f.body, { 'content-type': f.type }) : send(404, { message: 'Object not found' }) }
+        if (p.startsWith('public/')) { const f = !seed.privateBuckets?.includes(p.slice(7).split('/')[0]) && files.get(p.slice(7)); return f ? send(200, f.body, { 'content-type': f.type }) : send(404, { message: 'Object not found' }) }
+        if (p.startsWith('sign/') && req.method === 'GET') { const link = links.get(url.searchParams.get('token')), f = link?.name === p.slice(5) && link.until > Date.now() && files.get(link.name); return f ? send(200, f.body, { 'content-type': f.type }) : send(400, { message: 'The link has expired' }) }
+        if (p.startsWith('sign/')) { const name = p.slice(5); if (!me || !files.has(name) || seed.canRead?.(name, me, db) === false) return send(400, { statusCode: '404', error: 'not_found', message: 'Object not found' }); const token = randomUUID(); links.set(token, { name, until: Date.now() + body.expiresIn * 1000 }); return send(200, { signedURL: `/object/sign/${name}?token=${token}` }) }
         if (!me) return send(400, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' })
         if (req.method === 'DELETE') { for (const k of body.prefixes ?? []) files.delete(`${p}/${k}`); return send(200, []) }
         let data = raw, type = req.headers['content-type'] ?? 'application/octet-stream'
@@ -161,6 +164,8 @@ export function startServer(seed, port = 54399) {
         const reserved = ['select', 'order', 'limit', 'offset', 'on_conflict', 'columns']
         const match = (r) => [...q].every(([k, v]) => reserved.includes(k) || (k === 'or' || k === 'and' ? logic(r, k + v) : test(r, k, v)))
         const denied = () => { throw { status: me ? 403 : 401, code: '42501', message: `new row violates row-level security policy for table "${name}"` } }
+        const secret = seed.hidden?.[name] ?? [], asked = splitTop((sel ?? '').replace(/\s+/g, ''))
+        if (secret.length && (asked.includes('*') || (req.method === 'GET' && !sel) || secret.some((c) => asked.includes(c) || q.has(c)))) throw { status: 403, code: '42501', message: `permission denied for table ${name}` }
         let rows
         if (req.method === 'GET' || req.method === 'HEAD') rows = db[name].filter((r) => visible(name, r, me) && match(r))
         else if (req.method === 'POST') {

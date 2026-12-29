@@ -151,7 +151,15 @@ begin
 end $$;
 
 -- ---------- Uploads: everyone writes only inside a folder named after their own id ----------
-insert into storage.buckets (id, name, public, file_size_limit) values ('avatars', 'avatars', true, 5242880), ('posts', 'posts', true, 10485760), ('stories', 'stories', true, 20971520) on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit) values ('avatars', 'avatars', true, 5242880), ('posts', 'posts', true, 10485760), ('stories', 'stories', false, 20971520) on conflict (id) do nothing;
+-- Story files are private: friends open them through a link that ends when the story does
+update storage.buckets set public = false where id = 'stories';
+create or replace function public.can_see_story(file text) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.stories s where s.user_id::text = split_part(file, '/', 1) and s.expires_at > now()
+    and right(s.media_url, length(file) + 9) = '/stories/' || file and public.are_friends(s.user_id, (select auth.uid())))
+$$;
+drop policy if exists "ConnectHub: see friends' stories" on storage.objects;
+create policy "ConnectHub: see friends' stories" on storage.objects for select to authenticated using (bucket_id = 'stories' and public.can_see_story(name));
 drop policy if exists "ConnectHub: upload your own" on storage.objects;
 drop policy if exists "ConnectHub: see your own" on storage.objects;
 drop policy if exists "ConnectHub: delete your own" on storage.objects;

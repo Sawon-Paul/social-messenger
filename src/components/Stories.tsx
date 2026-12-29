@@ -4,18 +4,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, Plus, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import { ago, DAY, PERSON, reels, type Story } from '@/lib/social'
-import { removeUpload, upload } from '@/lib/upload'
+import { openUntil, removeUpload, upload } from '@/lib/upload'
 import { useHub } from './Provider'
 import { Confirm } from './ui'
 
-const Media = ({ story, className }: { story: Story; className: string }) => story.media_type === 'video' ? <video src={story.media_url} muted playsInline preload="metadata" className={className} /> : <img src={story.media_url} alt="" className={className} />
+const Media = ({ story, className }: { story: Story; className: string }) => story.media_type === 'video' ? <video src={story.src} muted playsInline preload="metadata" className={className} /> : <img src={story.src} alt="" className={className} />
 
 export default function Stories() {
   const { me, friends } = useHub(), [stories, setStories] = useState<Story[]>([]), [at, setAt] = useState<{ reel: number; frame: number } | null>(null), [note, setNote] = useState(''), [busy, setBusy] = useState(false)
   const people = [me.id, ...friends.map((f) => f.id)].join(',')
   const load = useCallback(async () => {
     const { data } = await supabase.from('stories').select(`id, user_id, media_url, media_type, created_at, expires_at, author:profiles!user_id(${PERSON})`).in('user_id', people.split(',')).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(100)
-    if (data) setStories(data as unknown as Story[])
+    if (data) setStories(await Promise.all((data as unknown as Story[]).map(async (s) => ({ ...s, src: await openUntil('stories', s.media_url, s.expires_at) }))))
   }, [people])
   useEffect(() => { const t = setTimeout(load); return () => clearTimeout(t) }, [load])
   const strip = useMemo(() => reels(stories, me.id), [stories, me.id])
@@ -57,7 +57,7 @@ function Viewer({ strip, at, go, remove, me }: { strip: Story[][]; at: { reel: n
       <button className={side} onClick={() => setHeld(!held)} aria-label={held ? 'Play' : 'Pause'}>{held ? <Play aria-hidden /> : <Pause aria-hidden />}</button><button className={side} onClick={() => box.current?.close()} aria-label="Close story"><X aria-hidden /></button>
     </header>
     <div className="relative min-h-0 flex-1">
-      {story.media_type === 'video' ? <video key={story.id} src={story.media_url} autoPlay playsInline controls onEnded={() => step(1)} className="size-full object-contain" /> : <img key={story.id} src={story.media_url} alt={`Story by ${story.author.full_name}`} className="develop size-full object-contain" />}
+      {story.media_type === 'video' ? <video key={story.id} src={story.src} autoPlay playsInline controls onEnded={() => step(1)} className="size-full object-contain" /> : <img key={story.id} src={story.src} alt={`Story by ${story.author.full_name}`} className="develop size-full object-contain" />}
       <button className={`${side} absolute top-1/2 left-3`} onClick={() => step(-1)} aria-label="Previous"><ChevronLeft aria-hidden /></button><button className={`${side} absolute top-1/2 right-3`} onClick={() => step(1)} aria-label="Next"><ChevronRight aria-hidden /></button>
     </div>
   </dialog>

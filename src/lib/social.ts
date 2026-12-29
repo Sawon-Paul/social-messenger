@@ -2,7 +2,7 @@
 export type Person = { id: string; full_name: string; username: string; avatar_url: string | null }
 export type Post = { id: string; content: string; image_url: string | null; created_at: string; author: Person; likes: { user_id: string }[]; comments: { count: number }[] }
 export type Comment = { id: string; content: string; created_at: string; author: Person }
-export type Story = { id: string; user_id: string; media_url: string; media_type: 'image' | 'video'; created_at: string; expires_at: string; author: Person }
+export type Story = { id: string; user_id: string; media_url: string; src: string; media_type: 'image' | 'video'; created_at: string; expires_at: string; author: Person }
 export type Message = { id: string; sender_id: string; receiver_id: string; content: string; is_read: boolean; created_at: string }
 export type Notice = { id: string; type: string; is_read: boolean; created_at: string; metadata: { post_id?: string } | null; from: Person | null }
 

@@ -18,5 +18,13 @@ export async function upload(bucket: 'avatars' | 'posts' | 'stories', me: string
   if (error) throw new Error("The upload didn't finish. Please try again.")
   return { path, url: supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl, type: video ? ('video' as const) : ('image' as const) }
 }
-/** Deletes an uploaded file, given its public address. */
-export const removeUpload = (bucket: string, url: string | null) => { const path = url?.split(`/${bucket}/`)[1]; return path ? supabase.storage.from(bucket).remove([decodeURIComponent(path)]) : null }
+const pathIn = (bucket: string, url: string | null) => { const path = url?.split(`/${bucket}/`)[1]; return path ? decodeURIComponent(path) : null }
+
+/** An address for a private file that stops working at the given time. */
+export async function openUntil(bucket: string, url: string, until: string) {
+  const path = pathIn(bucket, url), seconds = Math.ceil((Date.parse(until) - Date.now()) / 1000)
+  if (!path || seconds < 1) return url
+  return (await supabase.storage.from(bucket).createSignedUrl(path, seconds)).data?.signedUrl ?? url
+}
+/** Deletes an uploaded file, given its saved address. */
+export const removeUpload = (bucket: string, url: string | null) => { const path = pathIn(bucket, url); return path ? supabase.storage.from(bucket).remove([path]) : null }
